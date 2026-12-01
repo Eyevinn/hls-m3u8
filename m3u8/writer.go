@@ -8,6 +8,7 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
+	"iter"
 	"math"
 	"path/filepath"
 	"slices"
@@ -1569,26 +1570,41 @@ func (p *MediaPlaylist) SetServerControl(control *ServerControl) error {
 	return nil
 }
 
-// GetAllSegments could get all segments currently added to playlist.
-// Winsize is ignored.
+// GetAllSegments returns all segments currently in the playlist, oldest first, in a new slice.
+// Winsize is ignored. AllSegments iterates over the same segments without allocating.
 func (p *MediaPlaylist) GetAllSegments() []*MediaSegment {
 	if p.count == 0 {
 		return nil
 	}
 	buf := make([]*MediaSegment, 0, p.count)
-	if p.head < p.tail {
-		for i := p.head; i < p.tail; i++ {
-			buf = append(buf, p.Segments[i])
-		}
-		return buf
-	}
-	for i := p.head; i < p.capacity; i++ {
-		buf = append(buf, p.Segments[i])
-	}
-	for i := uint(0); i < p.tail; i++ {
-		buf = append(buf, p.Segments[i])
+	for seg := range p.AllSegments() {
+		buf = append(buf, seg)
 	}
 	return buf
+}
+
+// AllSegments returns an iterator over all segments currently in the playlist, oldest first.
+// Winsize is ignored, so for a live playlist it also yields the segments before the window
+// that Encode writes. Unlike GetAllSegments, it allocates nothing. The playlist must not be
+// changed during the iteration.
+func (p *MediaPlaylist) AllSegments() iter.Seq[*MediaSegment] {
+	return p.segments(p.head, p.count)
+}
+
+// segments returns an iterator over n entries of the ring buffer Segments, starting at index
+// start and wrapping past its end. Nil entries are skipped.
+func (p *MediaPlaylist) segments(start, n uint) iter.Seq[*MediaSegment] {
+	return func(yield func(*MediaSegment) bool) {
+		for i := range n {
+			seg := p.Segments[(start+i)%p.capacity]
+			if seg == nil { // protection from badly filled chunklists
+				continue
+			}
+			if !yield(seg) {
+				return
+			}
+		}
+	}
 }
 
 // SetWritePrecision sets the number of decimal places used when writing float values.

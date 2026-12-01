@@ -2092,6 +2092,83 @@ func ExampleNewMediaPlaylist_getAllSegments() {
 	// t10.ts
 }
 
+// AllSegments iterates over all segments of a playlist, also those before the
+// sliding window that Encode writes.
+func ExampleMediaPlaylist_AllSegments() {
+	p, _ := NewMediaPlaylist(2, 5)
+	defer p.ReleasePlaylist()
+	for i := 0; i < 4; i++ {
+		_ = p.Append(fmt.Sprintf("seg%d.ts", i), 6, "")
+	}
+	for seg := range p.AllSegments() {
+		fmt.Println(seg.SeqId, seg.URI)
+	}
+	// Output:
+	// 0 seg0.ts
+	// 1 seg1.ts
+	// 2 seg2.ts
+	// 3 seg3.ts
+}
+
+// AllSegments yields the segments of GetAllSegments, oldest first, also when the
+// ring buffer is full or wraps past the end of the slice. It stops when the loop
+// breaks and allocates nothing.
+func TestAllSegments(t *testing.T) {
+	is := is.New(t)
+	p, err := NewMediaPlaylist(2, 4)
+	is.NoErr(err)
+	iterated := func() []string {
+		var uris []string
+		for seg := range p.AllSegments() {
+			uris = append(uris, seg.URI)
+		}
+		return uris
+	}
+	listed := func() []string {
+		var uris []string
+		for _, seg := range p.GetAllSegments() {
+			uris = append(uris, seg.URI)
+		}
+		return uris
+	}
+
+	is.Equal(iterated(), nil) // empty playlist
+	is.Equal(listed(), nil)
+	for i := 0; i < 2; i++ {
+		is.NoErr(p.Append(fmt.Sprintf("s%d.ts", i), 6, ""))
+	}
+	is.Equal(iterated(), []string{"s0.ts", "s1.ts"})
+	is.Equal(listed(), iterated())
+
+	for i := 2; i < 4; i++ {
+		is.NoErr(p.Append(fmt.Sprintf("s%d.ts", i), 6, ""))
+	}
+	is.Equal(p.head, p.tail) // the ring buffer is full
+	is.Equal(iterated(), []string{"s0.ts", "s1.ts", "s2.ts", "s3.ts"})
+	is.Equal(listed(), iterated())
+
+	is.NoErr(p.Remove())
+	is.NoErr(p.Remove())
+	is.NoErr(p.Append("s4.ts", 6, ""))
+	is.True(p.tail < p.head) // the segments wrap past the end of the slice
+	is.Equal(iterated(), []string{"s2.ts", "s3.ts", "s4.ts"})
+	is.Equal(listed(), iterated())
+
+	n := 0
+	for range p.AllSegments() {
+		n++
+		break
+	}
+	is.Equal(n, 1) // the iteration stops at break
+
+	allocs := testing.AllocsPerRun(10, func() {
+		for seg := range p.AllSegments() {
+			_ = seg
+		}
+	})
+	is.Equal(allocs, 0.0) // iterating allocates nothing
+}
+
 /****************
  *  Benchmarks  *
  ****************/
