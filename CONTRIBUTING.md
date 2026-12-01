@@ -10,7 +10,7 @@ as much info as possible to make it easier to reproduce the issue and update uni
 
 ## Setting up
 
-The module needs Go 1.21 or later. Lint, test and check the licenses of the dependencies with
+The module needs Go 1.24 or later. Lint, test and check the licenses of the dependencies with
 
     make lint
     make test
