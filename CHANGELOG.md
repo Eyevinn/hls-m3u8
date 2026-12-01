@@ -9,6 +9,52 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Changes since the latest release are listed in [changelog.d](changelog.d/).
 
+## [v0.7.0] 2026-12-01
+
+### Added
+
+- `MediaPlaylist.AllSegments` returns an iterator over all segments, oldest first, that allocates
+  nothing (PR #110)
+- `MediaSegment.SCTE35CueIn` and `MediaPlaylist.SetSCTE35CueIn` support an `EXT-X-CUE-IN` and an
+  `EXT-X-CUE-OUT` on the same segment, for back-to-back breaks (PR #100)
+- `MediaPlaylist.TrailingDateRanges` and `AppendTrailingDateRange` handle SCTE-35 `EXT-X-DATERANGE`
+  tags after the last segment, which no longer make decoding fail (PR #89)
+- `ListType` constant `UNKNOWN`, returned by `Decode`, `DecodeFrom` and `DecodeWith` when the
+  playlist type is not known (PR #99)
+
+### Changed
+
+- Go 1.24 is the minimum Go version (PR #110)
+- `Encode` raises `EXT-X-VERSION` to the minimum that the written segments and tags require, as
+  `CalcMinVersion` reports, so `SetVersion` sets a floor (issue #95, PR #110)
+- `DecodeFrom` and `DecodeWith` read an `io.Reader` line by line, using less memory, and stop at the
+  first error in strict mode. `ErrExtM3UAbsent` comes with the detected playlist type (PR #99)
+- `EXT-X-BYTERANGE` omits its offset only for a sub-range that continues the previous one of the
+  same resource, and `EXT-X-PART` always writes the offset of its `BYTERANGE` (PR #86, PR #93)
+
+### Deprecated
+
+- `ErrDanglingSCTE35DateRange` is no longer returned (PR #89)
+
+### Fixed
+
+- Encoding a live media playlist whose ring buffer has wrapped, e.g. after `capacity` calls to
+  `Slide`, no longer panics (PR #91)
+- `EXT-X-MEDIA-SEQUENCE` is the sequence number of the first segment written, not of the oldest
+  one, in a live media playlist with more segments than `winsize` (PR #91)
+- `Encode` no longer changes the playlist, so repeated calls keep the head pointer and all
+  `EXT-X-PART` tags (PR #90, PR #91)
+- Expired partial segments are removed also when a full segment is appended, and no longer
+  reported by `IsSegmentReady` (PR #91)
+- `Encode` and `String` no longer return stale output after `Set*` and `Append*` methods change an
+  encoded playlist, and repeated `Close` calls write one `EXT-X-ENDLIST` (PR #94)
+- Omitted offsets in `EXT-X-BYTERANGE` and `EXT-X-PART` are decoded to absolute `Offset` values,
+  and reported in strict mode when no sub-range of the same resource precedes them (PR #93)
+- `Decode`, `DecodeFrom` and `DecodeWith` release the unused master or media playlist to its pool,
+  so decoding a master playlist uses about a third of the memory (issue #97)
+- `CalculateTargetDuration` finds the longest segment also when the playlist is full, instead of
+  returning 1 (PR #110)
+
 ## [v0.6.5] 2026-06-10
 
 ### Fixed
@@ -185,7 +231,8 @@ The following changes are wrt to initial copy of [grafov/m3u8][grafov] files:
 
 - initial version of the repo
 
-[Unreleased]: https://github.com/Eyevinn/hls-m3u8/compare/v0.6.5...HEAD
+[Unreleased]: https://github.com/Eyevinn/hls-m3u8/compare/v0.7.0...HEAD
+[v0.7.0]: https://github.com/Eyevinn/hls-m3u8/compare/v0.6.5...v0.7.0
 [v0.6.5]: https://github.com/Eyevinn/hls-m3u8/compare/v0.6.4...v0.6.5
 [v0.6.4]: https://github.com/Eyevinn/hls-m3u8/compare/v0.6.3...v0.6.4
 [v0.6.3]: https://github.com/Eyevinn/hls-m3u8/compare/v0.6.2...v0.6.3
