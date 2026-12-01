@@ -238,3 +238,35 @@ func TestEncodeRaisesVersionToMinVersion(t *testing.T) {
 		})
 	}
 }
+
+// CalcMinVersion checks the segments that Encode writes, which for a live playlist
+// are the last winsize segments, so a tag of a newer segment raises the version and
+// a tag of a segment before the window does not.
+func TestCalcMinVersionChecksOutputWindow(t *testing.T) {
+	is := is.New(t)
+
+	// a byte range on the oldest of 5 segments, which is before the window of 3
+	p, err := NewMediaPlaylist(3, 10)
+	is.NoErr(err)
+	is.NoErr(p.AppendSegment(&MediaSegment{URI: "s0.ts", Duration: 6, Limit: 100}))
+	for i := 1; i < 5; i++ {
+		is.NoErr(p.Append(fmt.Sprintf("s%d.ts", i), 6, ""))
+	}
+	ver, _ := p.CalcMinVersion()
+	is.Equal(ver, uint8(3)) // the byte range is not written
+	out := p.Encode().String()
+	is.True(!strings.Contains(out, "#EXT-X-BYTERANGE")) // s0 is before the window
+
+	// an EXT-X-MAP on the newest of 5 segments, which is in the window of 3
+	p, err = NewMediaPlaylist(3, 10)
+	is.NoErr(err)
+	for i := 0; i < 4; i++ {
+		is.NoErr(p.Append(fmt.Sprintf("s%d.ts", i), 6, ""))
+	}
+	is.NoErr(p.AppendSegment(&MediaSegment{URI: "s4.mp4", Duration: 6, Map: &Map{URI: "init.mp4"}}))
+	ver, _ = p.CalcMinVersion()
+	is.Equal(ver, uint8(6)) // EXT-X-MAP without EXT-X-I-FRAMES-ONLY requires version 6
+	out = p.Encode().String()
+	is.True(strings.Contains(out, "#EXT-X-MAP:URI=\"init.mp4\"\n"))
+	is.True(strings.Contains(out, "#EXT-X-VERSION:6\n")) // the version is raised for the written EXT-X-MAP
+}
