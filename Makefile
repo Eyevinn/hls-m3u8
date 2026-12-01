@@ -1,8 +1,5 @@
 .PHONY: all
-all: lint test coverage check-licenses build
-
-.PHONY: build
-build:
+all: lint test coverage check-licenses
 
 .PHONY: lint
 lint: prepare
@@ -11,9 +8,6 @@ lint: prepare
 .PHONY: prepare
 prepare:
 	go mod tidy
-
-cmd1 cmd2:
-	go build -ldflags "-X github.com/Eyevinn/{Name}/internal.commitVersion=$$(git describe --tags HEAD) -X github.com/Eyevinn/{Name}/internal.commitDate=$$(git log -1 --format=%ct)" -o out/$@ ./cmd/$@/main.go
 
 .PHONY: test
 test: prepare
@@ -28,12 +22,7 @@ coverage:
 
 .PHONY: clean
 clean:
-	rm -f out/*
-	rm -r examples-out/*
-
-.PHONY: install
-install: all
-	cp out/* $(GOPATH)/bin/
+	rm -f coverage.out coverage.html coverage.txt
 
 # images/social-preview.png is the social preview of the repository: the logo
 # centred on the 1280x640 that GitHub asks for, on the logo's background colour.
