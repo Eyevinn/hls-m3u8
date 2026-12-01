@@ -75,17 +75,9 @@ func (p *MediaPlaylist) CalcMinVersion() (ver uint8, reason string) {
 	// * The EXT-X-BYTERANGE tag.
 	// * The EXT-X-I-FRAMES-ONLY tag.
 
-	head := p.head
-	count := p.count
-	for i := uint(0); (i < p.winsize || p.winsize == 0) && count > 0; count-- {
-		seg := p.Segments[head]
-		head = (head + 1) % p.capacity
-		if seg == nil { // protection from badly filled chunklists
-			continue
-		}
-		if p.winsize > 0 { // skip for VOD playlists, where winsize = 0
-			i++
-		}
+	// Only the segments in the window that Encode writes count.
+	start, outputCount := p.outputWindow()
+	for seg := range p.segments(start, outputCount) {
 		if seg.Limit > 0 {
 			updateMin(&ver, &reason, 4, "EXT-X-BYTERANGE tag")
 			break
@@ -108,17 +100,7 @@ func (p *MediaPlaylist) CalcMinVersion() (ver uint8, reason string) {
 		updateMin(&ver, &reason, 5, "EXT-X-MAP tag")
 	}
 
-	head = p.head
-	count = p.count
-	for i := uint(0); (i < p.winsize || p.winsize == 0) && count > 0; count-- {
-		seg := p.Segments[head]
-		head = (head + 1) % p.capacity
-		if seg == nil { // protection from badly filled chunklists
-			continue
-		}
-		if p.winsize > 0 { // skip for VOD playlists, where winsize = 0
-			i++
-		}
+	for seg := range p.segments(start, outputCount) {
 		if len(seg.Keys) != 0 {
 			for _, key := range seg.Keys {
 				if key.Method == "SAMPLE-AES" || key.Keyformat != "" ||
