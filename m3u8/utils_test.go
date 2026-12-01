@@ -15,19 +15,19 @@ func TestDecodeAttributes(t *testing.T) {
 			name:  "Normal attributes string",
 			input: `AVERAGE-BANDWIDTH=20985770,VIDEO-RANGE=SDR,CODECS="hvc1.2.4.L150.B0",RESOLUTION=3840x2160`,
 			want: []Attribute{
-				Attribute{
+				{
 					Key: "AVERAGE-BANDWIDTH",
 					Val: "20985770",
 				},
-				Attribute{
+				{
 					Key: "VIDEO-RANGE",
 					Val: "SDR",
 				},
-				Attribute{
+				{
 					Key: "CODECS",
 					Val: `"hvc1.2.4.L150.B0"`,
 				},
-				Attribute{
+				{
 					Key: "RESOLUTION",
 					Val: "3840x2160",
 				},
@@ -37,19 +37,19 @@ func TestDecodeAttributes(t *testing.T) {
 			name:  "Spaces in attributes string",
 			input: ` AVERAGE-BANDWIDTH=20985770, VIDEO-RANGE=SDR, CODECS="hvc1.2.4.L150.B0", RESOLUTION=3840x2160`,
 			want: []Attribute{
-				Attribute{
+				{
 					Key: "AVERAGE-BANDWIDTH",
 					Val: "20985770",
 				},
-				Attribute{
+				{
 					Key: "VIDEO-RANGE",
 					Val: "SDR",
 				},
-				Attribute{
+				{
 					Key: "CODECS",
 					Val: `"hvc1.2.4.L150.B0"`,
 				},
-				Attribute{
+				{
 					Key: "RESOLUTION",
 					Val: "3840x2160",
 				},
@@ -59,19 +59,19 @@ func TestDecodeAttributes(t *testing.T) {
 			name:  "Missing value in attributes string",
 			input: `AVERAGE-BANDWIDTH=,VIDEO-RANGE=SDR,CODECS="hvc1.2.4.L150.B0",RESOLUTION=3840x2160`,
 			want: []Attribute{
-				Attribute{
+				{
 					Key: "AVERAGE-BANDWIDTH",
 					Val: "",
 				},
-				Attribute{
+				{
 					Key: "VIDEO-RANGE",
 					Val: "SDR",
 				},
-				Attribute{
+				{
 					Key: "CODECS",
 					Val: `"hvc1.2.4.L150.B0"`,
 				},
-				Attribute{
+				{
 					Key: "RESOLUTION",
 					Val: "3840x2160",
 				},
@@ -81,7 +81,7 @@ func TestDecodeAttributes(t *testing.T) {
 			name:  "Comma in quoted value",
 			input: `TEST="abc,123"`,
 			want: []Attribute{
-				Attribute{
+				{
 					Key: "TEST",
 					Val: `"abc,123"`,
 				},
@@ -96,7 +96,7 @@ func TestDecodeAttributes(t *testing.T) {
 			name:  "Malformed key",
 			input: `CODECÅÄÖ=123,VIDEO-RANGE=SDR`,
 			want: []Attribute{
-				Attribute{
+				{
 					Key: "VIDEO-RANGE",
 					Val: "SDR",
 				},
@@ -106,7 +106,7 @@ func TestDecodeAttributes(t *testing.T) {
 			name:  "No key",
 			input: `123"hello",VIDEO-RANGE=SDR`,
 			want: []Attribute{
-				Attribute{
+				{
 					Key: "VIDEO-RANGE",
 					Val: "SDR",
 				},
@@ -116,11 +116,11 @@ func TestDecodeAttributes(t *testing.T) {
 			name:  "No value on last entry (out of bounds test)",
 			input: `CODEC=123,VIDEO-RANGE=`,
 			want: []Attribute{
-				Attribute{
+				{
 					Key: "CODEC",
 					Val: "123",
 				},
-				Attribute{
+				{
 					Key: "VIDEO-RANGE",
 					Val: "",
 				},
