@@ -260,7 +260,7 @@ func TestCalcMinVersionChecksOutputWindow(t *testing.T) {
 	// an EXT-X-MAP on the newest of 5 segments, which is in the window of 3
 	p, err = NewMediaPlaylist(3, 10)
 	is.NoErr(err)
-	for i := 0; i < 4; i++ {
+	for i := range 4 {
 		is.NoErr(p.Append(fmt.Sprintf("s%d.ts", i), 6, ""))
 	}
 	is.NoErr(p.AppendSegment(&MediaSegment{URI: "s4.mp4", Duration: 6, Map: &Map{URI: "init.mp4"}}))

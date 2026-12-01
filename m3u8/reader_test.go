@@ -173,7 +173,7 @@ func TestDecodeFromReusesReaderAfterError(t *testing.T) {
 	_, _, err := DecodeFrom(broken, true)
 	is.True(errors.Is(err, io.ErrUnexpectedEOF))
 
-	for i := 0; i < 3; i++ {
+	for range 3 {
 		f, err := os.Open("sample-playlists/master.m3u8")
 		is.NoErr(err)
 		p, listType, err := DecodeFrom(f, true)
@@ -2203,7 +2203,7 @@ func ExampleDecodeFrom_withDiscontinuityAndOutput() {
  ****************/
 
 func BenchmarkDecodeMasterPlaylist(b *testing.B) {
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		f, err := os.Open("sample-playlists/master.m3u8")
 		if err != nil {
 			b.Fatal(err)
@@ -2216,7 +2216,7 @@ func BenchmarkDecodeMasterPlaylist(b *testing.B) {
 }
 
 func BenchmarkDecodeMediaPlaylist(b *testing.B) {
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		f, err := os.Open("sample-playlists/media-playlist-large.m3u8")
 		if err != nil {
 			b.Fatal(err)
@@ -2232,7 +2232,7 @@ func BenchmarkDecodeMediaPlaylist(b *testing.B) {
 }
 
 func BenchmarkDecodeMediaPlaylistPooled(b *testing.B) {
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		f, err := os.Open("sample-playlists/media-playlist-large.m3u8")
 		if err != nil {
 			b.Fatal(err)
