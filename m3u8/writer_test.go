@@ -1655,6 +1655,24 @@ func TestCalculateTargetDuration(t *testing.T) {
 	}
 }
 
+// CalculateTargetDuration finds the longest segment also when the ring buffer is
+// full, as for a decoded playlist with as many segments as its capacity.
+func TestCalculateTargetDurationFullPlaylist(t *testing.T) {
+	is := is.New(t)
+	p, err := NewMediaPlaylist(0, 3)
+	is.NoErr(err)
+	for i, d := range []float64{4.0, 6.0, 5.0} {
+		is.NoErr(p.Append(fmt.Sprintf("s%d.ts", i), d, ""))
+	}
+	is.Equal(p.head, p.tail)                        // the ring buffer is full
+	is.Equal(p.CalculateTargetDuration(3), uint(6)) // full ring buffer starting at index 0
+
+	is.NoErr(p.Remove())
+	is.NoErr(p.Append("s3.ts", 7.0, ""))
+	is.Equal(p.head, p.tail)                        // the ring buffer is full again
+	is.Equal(p.CalculateTargetDuration(3), uint(7)) // full ring buffer that wraps
+}
+
 // TestSetTargetDurationMinimum verifies that SetTargetDuration enforces the
 // rfc8216bis rule that the EXT-X-TARGETDURATION value MUST be at least 1.
 func TestSetTargetDurationMinimum(t *testing.T) {

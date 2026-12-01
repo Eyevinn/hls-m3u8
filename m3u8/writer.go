@@ -1306,26 +1306,13 @@ func (p *MediaPlaylist) CalculateTargetDuration(hlsVer uint8) uint {
 	if p.count == 0 {
 		return 0
 	}
-	var max float64
-	if p.tail >= p.head {
-		for i := p.head; i < p.tail; i++ {
-			if p.Segments[i].Duration > max {
-				max = p.Segments[i].Duration
-			}
-		}
-	} else {
-		for i := p.head; i < p.capacity; i++ {
-			if p.Segments[i].Duration > max {
-				max = p.Segments[i].Duration
-			}
-		}
-		for i := uint(0); i < p.tail; i++ {
-			if p.Segments[i].Duration > max {
-				max = p.Segments[i].Duration
-			}
+	var maxDur float64
+	for seg := range p.AllSegments() {
+		if seg.Duration > maxDur {
+			maxDur = seg.Duration
 		}
 	}
-	return calcNewTargetDuration(max, hlsVer, 0)
+	return calcNewTargetDuration(maxDur, hlsVer, 0)
 }
 
 // calcNewTargetDuration calculates a new target duration based on a segment duration.
