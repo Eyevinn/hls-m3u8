@@ -324,7 +324,7 @@ func DecodeFrom(reader io.Reader, strict bool) (Playlist, ListType, error) {
 
 // DecodeWith detects the type of playlist and decodes it. It accepts either bytes.Buffer
 // or io.Reader as input. Any custom decoders provided will be used during decoding.
-func DecodeWith(input interface{}, strict bool, customDecoders []CustomDecoder) (Playlist, ListType, error) {
+func DecodeWith(input any, strict bool, customDecoders []CustomDecoder) (Playlist, ListType, error) {
 	switch v := input.(type) {
 	case lineReader:
 		return decode(v, strict, customDecoders)

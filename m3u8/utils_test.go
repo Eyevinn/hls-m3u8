@@ -188,7 +188,7 @@ func TestFindEndsInNumber(t *testing.T) {
 func BenchmarkDecodeAttributes(b *testing.B) {
 	line := `AVERAGE-BANDWIDTH=20985770,BANDWIDTH=28058971,VIDEO-RANGE=SDR,CODECS="hvc1.2.4.L150.B0",RESOLUTION=3840x2160,FRAME-RATE=23.976,CLOSED-CAPTIONS=NONE,HDCP-LEVEL=TYPE-1`
 
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		_ = decodeAttributes(line)
 	}
 }
@@ -196,7 +196,7 @@ func BenchmarkDecodeAttributes(b *testing.B) {
 func BenchmarkFindEndsInString(b *testing.B) {
 	line := `This is a string has not 1 number, but 2`
 
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		_, _ = findEndsInNumber(line)
 	}
 }

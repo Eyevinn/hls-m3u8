@@ -1084,7 +1084,7 @@ func (p *MediaPlaylist) encode(segmentsToSkipInTotal uint64) *bytes.Buffer {
 	prevRangeEnd := int64(0)
 	// output segments, walking the ring buffer from start so that a window
 	// wrapping past the end of the slice is handled
-	for i := uint(0); i < outputCount; i++ {
+	for i := range outputCount {
 		seg = p.Segments[(start+i)%p.capacity]
 		if seg == nil { // protection from badly filled chunklists
 			continue
@@ -1674,11 +1674,4 @@ func isPartOf(partialSegUri, segUri string) bool {
 	segNum, segNumExist := getSequenceNum(segUri)
 
 	return parSegNumExist && segNumExist && parSegNum == segNum
-}
-
-func min(a, b uint) uint {
-	if a < b {
-		return a
-	}
-	return b
 }

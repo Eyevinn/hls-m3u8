@@ -40,7 +40,7 @@ func TestLastSegmentMediaPlaylist(t *testing.T) {
 	is := is.New(t)
 	p, _ := NewMediaPlaylist(5, 5)
 	is.Equal(p.last(), uint(4)) // last segment of empty playlist must be 4
-	for i := uint(0); i < 5; i++ {
+	for i := range uint(5) {
 		_ = p.Append("uri.ts", 4, "")
 		is.Equal(p.last(), i) // last segment must be equal to i
 	}
@@ -124,7 +124,7 @@ func TestOverAddSegmentsToMediaPlaylist(t *testing.T) {
 	is := is.New(t)
 	p, e := NewMediaPlaylist(1, 10)
 	is.NoErr(e) // Create media playlist with capacity 10 should be successful
-	for i := 0; i < 10; i++ {
+	for i := range 10 {
 		e = p.Append(fmt.Sprintf("test%d.ts", i), 5.0, "")
 		is.NoErr(e) // Add first 10 segments should be successful
 	}
@@ -542,7 +542,7 @@ func TestEncodeMediaPlaylistIdempotent(t *testing.T) {
 	is := is.New(t)
 	p, e := NewMediaPlaylist(3, 10)
 	is.NoErr(e)
-	for i := 0; i < 5; i++ {
+	for i := range 5 {
 		e = p.Append(fmt.Sprintf("seg%d.ts", i), 6.0, "")
 		is.NoErr(e)
 	}
@@ -584,7 +584,7 @@ func TestEncodeMediaPlaylistRingWraparound(t *testing.T) {
 	p, e := NewMediaPlaylist(3, 5)
 	is.NoErr(e)
 	// slide well past capacity so that head and tail both wrap around
-	for i := 0; i < 12; i++ {
+	for i := range 12 {
 		p.Slide(fmt.Sprintf("s%d.ts", i), 6.0, "")
 		p.ResetCache()
 		is.True(len(p.Encode().String()) > 0) // Encode must not panic on a wrapped window
@@ -612,7 +612,7 @@ func TestEncodeMediaPlaylistMediaSequence(t *testing.T) {
 	is.NoErr(e)
 	is.True(strings.Contains(p.String(), "#EXT-X-MEDIA-SEQUENCE:0")) // empty playlist uses SeqNo
 
-	for i := 0; i < 4; i++ {
+	for i := range 4 {
 		e = p.Append(fmt.Sprintf("seg%d.ts", i), 6.0, "")
 		is.NoErr(e)
 		p.ResetCache()
@@ -1119,7 +1119,7 @@ func TestEncodeMediaPlaylistWithSkipUntil(t *testing.T) {
 	p.SetVersion(9)                   // Version 9 is required for EXT-X-SKIP tag
 	p.SetDefaultMap("init.mp4", 0, 0) // Set init segment (will be ignored)
 	var segDuration float64           // Duration of each segment
-	for i := 0; i < 10; i++ {
+	for i := range 10 {
 		// throw in some varying segment durations to simulate real-world scenarios
 		if (i < 4) && (i%2 != 0) {
 			segDuration = 3.8
@@ -1175,7 +1175,7 @@ func TestLoopSegmentsOfMediaPlaylist(t *testing.T) {
 	is := is.New(t)
 	p, e := NewMediaPlaylist(3, 5)
 	is.NoErr(e) // Create media playlist should be successful
-	for i := 0; i < 5; i++ {
+	for i := range 5 {
 		e = p.Append(fmt.Sprintf("test%d.ts", i), 5.0, "")
 		is.NoErr(e) // Add segment to a media playlist should be successful
 	}
@@ -1190,7 +1190,7 @@ func TestEncryptionKeysInMediaPlaylist(t *testing.T) {
 	is := is.New(t)
 	p, _ := NewMediaPlaylist(5, 5)
 	// Add 5 segments and set custom encryption key
-	for i := uint(0); i < 5; i++ {
+	for i := range uint(5) {
 		uri := fmt.Sprintf("uri-%d", i)
 		expected := &Key{
 			Method:            "AES-128",
@@ -1244,7 +1244,7 @@ segment-2.ts`
 func TestMediaPlaylistWithIntegerDurations(t *testing.T) {
 	is := is.New(t)
 	p, _ := NewMediaPlaylist(3, 10)
-	for i := 0; i < 9; i++ {
+	for i := range 9 {
 		e := p.Append(fmt.Sprintf("test%d.ts", i), 5.6, "")
 		is.NoErr(e) // Add segment to a media playlist should be successful
 	}
@@ -1289,7 +1289,7 @@ func TestMediaPlaylistWinsize(t *testing.T) {
 func TestClosedMediaPlaylist(t *testing.T) {
 	is := is.New(t)
 	p, _ := NewMediaPlaylist(1, 10)
-	for i := 0; i < 10; i++ {
+	for i := range 10 {
 		e := p.Append(fmt.Sprintf("test%d.ts", i), 5.0, "")
 		is.NoErr(e) // Add 10 segments to capacity 10 list should be successful
 	}
@@ -1305,7 +1305,7 @@ func TestLargeMediaPlaylistWithParallel(t *testing.T) {
 	// Fix potential CRLF issues on Windows
 	expected = bytes.Replace(expected, []byte("\r\n"), []byte("\n"), -1)
 	var wg sync.WaitGroup
-	for i := 0; i < testCount; i++ {
+	for range testCount {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
@@ -1437,7 +1437,7 @@ func TestNewMasterPlaylist(t *testing.T) {
 	is := is.New(t)
 	m := NewMasterPlaylist()
 	p, _ := NewMediaPlaylist(3, 5)
-	for i := 0; i < 5; i++ {
+	for i := range 5 {
 		e := p.Append(fmt.Sprintf("test%d.ts", i), 5.0, "")
 		is.NoErr(e) // Add segment to a media playlist should be successful
 	}
@@ -1460,7 +1460,7 @@ func TestNewMasterPlaylistWithAlternatives(t *testing.T) {
 		Language:   "english",
 	}
 	p, _ := NewMediaPlaylist(3, 5)
-	for i := 0; i < 5; i++ {
+	for i := range 5 {
 		e := p.Append(fmt.Sprintf("test%d.ts", i), 5.0, "")
 		is.NoErr(e) // Add segment to a media playlist should be successful
 	}
@@ -1504,7 +1504,7 @@ func TestNewMasterPlaylistWithParams(t *testing.T) {
 	is := is.New(t)
 	m := NewMasterPlaylist()
 	p, _ := NewMediaPlaylist(3, 5)
-	for i := 0; i < 5; i++ {
+	for i := range 5 {
 		e := p.Append(fmt.Sprintf("test%d.ts", i), 5.0, "")
 		is.NoErr(e) // Add segment to a media playlist should be successful
 	}
@@ -1519,7 +1519,7 @@ func TestEncodeMasterPlaylistWithExistingQuery(t *testing.T) {
 	is := is.New(t)
 	m := NewMasterPlaylist()
 	p, _ := NewMediaPlaylist(3, 5)
-	for i := 0; i < 5; i++ {
+	for i := range 5 {
 		e := p.Append(fmt.Sprintf("test%d.ts", i), 5.0, "")
 		is.NoErr(e) // Add segment to a media playlist should be successful
 	}
@@ -1535,7 +1535,7 @@ func TestEncodeMasterPlaylist(t *testing.T) {
 	is := is.New(t)
 	m := NewMasterPlaylist()
 	p, _ := NewMediaPlaylist(3, 5)
-	for i := 0; i < 5; i++ {
+	for i := range 5 {
 		e := p.Append(fmt.Sprintf("test%d.ts", i), 5.0, "")
 		is.NoErr(e) // Add segment to a media playlist should be successful
 	}
@@ -1550,7 +1550,7 @@ func TestEncodeMasterPlaylistWithStreamInfName(t *testing.T) {
 	is := is.New(t)
 	m := NewMasterPlaylist()
 	p, _ := NewMediaPlaylist(3, 5)
-	for i := 0; i < 5; i++ {
+	for i := range 5 {
 		e := p.Append(fmt.Sprintf("test%d.ts", i), 5.0, "")
 		is.NoErr(e) // Add segment to a media playlist should be successful
 	}
@@ -1815,7 +1815,7 @@ func TestMin(t *testing.T) {
 func TestBufferSyncPool(t *testing.T) {
 
 	wg := sync.WaitGroup{}
-	for i := 0; i < 100; i++ {
+	for range 100 {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
@@ -1841,7 +1841,7 @@ func TestSegmentSyncPool(t *testing.T) {
 
 	// Test the segment pool
 	wg := sync.WaitGroup{}
-	for i := 0; i < 100; i++ {
+	for range 100 {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
@@ -1867,7 +1867,7 @@ func TestSegmentSliceSyncPool(t *testing.T) {
 
 	//Abuse the sync.Pool
 	wg := sync.WaitGroup{}
-	for i := 0; i < 100; i++ {
+	for range 100 {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
@@ -1984,7 +1984,7 @@ func ExampleNewMasterPlaylist_string() {
 	m := NewMasterPlaylist()
 	p, _ := NewMediaPlaylist(3, 5)
 	defer p.ReleasePlaylist()
-	for i := 0; i < 5; i++ {
+	for i := range 5 {
 		_ = p.Append(fmt.Sprintf("test%d.ts", i), 5.0, "")
 	}
 	m.Append("chunklist1.m3u8", p, VariantParams{Bandwidth: 1500000, AverageBandwidth: 1500000,
@@ -2115,7 +2115,7 @@ func ExampleNewMediaPlaylist_getAllSegments() {
 func ExampleMediaPlaylist_AllSegments() {
 	p, _ := NewMediaPlaylist(2, 5)
 	defer p.ReleasePlaylist()
-	for i := 0; i < 4; i++ {
+	for i := range 4 {
 		_ = p.Append(fmt.Sprintf("seg%d.ts", i), 6, "")
 	}
 	for seg := range p.AllSegments() {
@@ -2152,7 +2152,7 @@ func TestAllSegments(t *testing.T) {
 
 	is.Equal(iterated(), nil) // empty playlist
 	is.Equal(listed(), nil)
-	for i := 0; i < 2; i++ {
+	for i := range 2 {
 		is.NoErr(p.Append(fmt.Sprintf("s%d.ts", i), 6, ""))
 	}
 	is.Equal(iterated(), []string{"s0.ts", "s1.ts"})
@@ -2200,7 +2200,7 @@ func BenchmarkEncodeMasterPlaylist(b *testing.B) {
 	if err := p.DecodeFrom(bufio.NewReader(f), true); err != nil {
 		b.Fatal(err)
 	}
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		p.ResetCache()
 		_ = p.Encode() // disregard output
 	}
@@ -2218,7 +2218,7 @@ func BenchmarkEncodeMediaPlaylist(b *testing.B) {
 	if err = p.DecodeFrom(bufio.NewReader(f), true); err != nil {
 		b.Fatal(err)
 	}
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		p.ResetCache()
 		_ = p.Encode() // disregard output
 	}
@@ -2230,9 +2230,9 @@ func BenchmarkCreateAndEncodeMediaPlaylist(b *testing.B) {
 		URI:      "http://example-domain.com/one/quite/long/example/segmenturl.mp4",
 		Duration: 1,
 	}
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		p, _ := NewMediaPlaylist(0, uint(testSize))
-		for j := 0; j < testSize; j++ {
+		for range testSize {
 			p.AppendSegment(&seg)
 		}
 		_ = p.Encode()
@@ -2245,9 +2245,9 @@ func BenchmarkCreateAndEncodeMediaPlaylistPooled(b *testing.B) {
 		URI:      "http://example-domain.com/one/quite/long/example/segmenturl.mp4",
 		Duration: 1,
 	}
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		p, _ := NewMediaPlaylist(0, uint(testSize))
-		for j := 0; j < testSize; j++ {
+		for range testSize {
 			p.AppendSegment(&seg)
 		}
 		_ = p.Encode()
