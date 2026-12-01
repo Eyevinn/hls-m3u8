@@ -1,8 +1,9 @@
 <img src="images/hls-m3u8-logo.svg" alt="hls-m3u8 – HLS m3u8 playlist library in Go" width="480">
 
-![Test](https://github.com/Eyevinn/hls-m3u8/workflows/Go/badge.svg)
+[![Go](https://github.com/Eyevinn/hls-m3u8/workflows/Go/badge.svg)](https://github.com/Eyevinn/hls-m3u8/actions/workflows/go.yml)
 [![Coverage Status](https://coveralls.io/repos/github/Eyevinn/hls-m3u8/badge.svg?branch=main)](https://coveralls.io/github/Eyevinn/hls-m3u8?branch=main)
-[![GoDoc](https://godoc.org/github.com/Eyevinn/hls-m3u8?status.svg)](http://godoc.org/github.com/Eyevinn/hls-m3u8)
+[![golangci-lint](https://github.com/Eyevinn/hls-m3u8/workflows/golangci-lint/badge.svg)](https://github.com/Eyevinn/hls-m3u8/actions/workflows/golangci-lint.yml)
+[![Go Reference](https://pkg.go.dev/badge/github.com/Eyevinn/hls-m3u8/m3u8.svg)](https://pkg.go.dev/github.com/Eyevinn/hls-m3u8/m3u8)
 [![license](https://img.shields.io/github/license/Eyevinn/hls-m3u8.svg)](https://github.com/Eyevinn/hls-m3u8/blob/main/LICENSE)
 
 hls-m3u8 implements parsing and generation of HLS m3u8 playlists.
@@ -13,14 +14,13 @@ series of [Internet Drafts rfc8216bis][rfc8216bis].
 
 One of the major libraries in Go for parsing and generating HLS playlists,
 aka m3u8 files, has been the Github project [grafov/m3u8][grafov].
-However, the majority of that code was written up to version 5,
-It was finally archived in Dec. 2024.
+However, the majority of that code was written up to version 5, and it was archived in Dec. 2024.
 
-The goal of this library, `hls-m3u8`,  is to provide an up-to-date replacement and improvement of the [grafov/m3u8][grafov] library. The aim is to follow the HLS specification
+The goal of this library, `hls-m3u8`, is to provide an up-to-date replacement and improvement of the [grafov/m3u8][grafov] library. The aim is to follow the HLS specification
 as it evolves and add all new elements and do other updates in order that
 all m3u8 documents (from version 3 and forward) can be parsed and generated.
 There is typically a new draft every 6 months.
-This repo is aligned with [rfc8216bis-22][rfc8216bis-22] (checked Jun 9 2026).
+This repo is aligned with [rfc8216bis-22][rfc8216bis-22] (checked Dec 1 2026).
 Its specification should be supported by this repo, but all parameter
 values are not validated.
 
@@ -65,7 +65,7 @@ go get github.com/Eyevinn/hls-m3u8/m3u8
 To use the code add
 
 ```go
-import github.com/Eyevinn/hls-m3u8/m3u8
+import "github.com/Eyevinn/hls-m3u8/m3u8"
 ```
 
 to your source files.
@@ -137,8 +137,8 @@ This project tries to align to the archived library [grafov/m3u8][grafov] to mak
 The first release (v0.1.0), is essentially a cleaned
 and slightly bug-fixed  version of [grafov/m3u8][grafov]
 
-Replace `import github.com/grafov/m3u8` with
-`import github.com/Eyevinn/hls-m3u8/m3u8` and you should
+Replace `import "github.com/grafov/m3u8"` with
+`import "github.com/Eyevinn/hls-m3u8/m3u8"` and you should
 hopefully be fine to go.
 
 Later versions have more changes and additions, so it is likely
@@ -168,7 +168,7 @@ Use the [issues][issues] to file an issue. Questions and discussions belong to t
 
 ## Support
 
-Join our [community on Slack](https://slack.streamingtech.se) where you can post any questions regarding any of Eyevinn's open source projects. Eyevinn's consulting business can also offer you:
+Join our [community on Slack](https://slack.osaas.io/) where you can post any questions regarding any of Eyevinn's open source projects. Eyevinn's consulting business can also offer you:
 
 - Further development of this component
 - Customization and integration of this component into your platform
@@ -184,12 +184,10 @@ Want to know more about Eyevinn and how it is to work here. Contact us at work@e
 
 [rfc8216]: https://datatracker.ietf.org/doc/html/rfc8216
 [rfc8216bis]: https://datatracker.ietf.org/doc/draft-pantos-hls-rfc8216bis/
-[rfc8216bis-07]: https://datatracker.ietf.org/doc/html/draft-pantos-hls-rfc8216bis-07
-[rfc8216bis-10]: https://datatracker.ietf.org/doc/html/draft-pantos-hls-rfc8216bis-10
-[rfc8216bis-16]: https://datatracker.ietf.org/doc/html/draft-pantos-hls-rfc8216bis-16
 [rfc8216bis-22]: https://datatracker.ietf.org/doc/html/draft-pantos-hls-rfc8216bis-22
 [grafov]: https://github.com/grafov/m3u8
 [issues]: https://github.com/Eyevinn/hls-m3u8/issues
 [discussions]: https://github.com/Eyevinn/hls-m3u8/discussions
 [is]: https://github.com/matryer/is
+[pre-commit]: https://pre-commit.com
 [m3u8-examples]: https://pkg.go.dev/github.com/Eyevinn/hls-m3u8/m3u8#pkg-examples
