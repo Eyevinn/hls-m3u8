@@ -34,6 +34,9 @@ be used to Encode a maximum number of latest segments.
 
 For VOD or EVENT media playlists, the winsize should be 0.
 
+AllSegments iterates over all segments of a media playlist, oldest first, also those before the
+sliding window, without allocating.
+
 For writing, there are Encode methods that return a [*bytes.Buffer]. This buffer serves as a cache.
 
 Library coded accordingly with IETF draft

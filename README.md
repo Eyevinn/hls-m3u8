@@ -48,6 +48,9 @@ the latest segments.
 
 For VOD or EVENT media playlists, the `winsize` should be 0.
 
+`AllSegments` iterates over all segments of a media playlist, oldest first, also those before the
+sliding window, without allocating.
+
 For writing, there are `Encode` methods that return a `*bytes.Buffer`. This buffer serves as a cache.
 It is also possible to call `EncodeWithSkip` to signal skipping of the first `n` segments.
 The `String` method makes it easy to use the standard `fmt.Print` functions.
