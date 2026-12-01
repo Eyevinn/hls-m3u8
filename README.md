@@ -1,4 +1,4 @@
-# hls-m3u8 - HLS m3u8 playlist library
+<img src="images/hls-m3u8-logo.svg" alt="hls-m3u8 – HLS m3u8 playlist library in Go" width="480">
 
 ![Test](https://github.com/Eyevinn/hls-m3u8/workflows/Go/badge.svg)
 [![Coverage Status](https://coveralls.io/repos/github/Eyevinn/hls-m3u8/badge.svg?branch=main)](https://coveralls.io/github/Eyevinn/hls-m3u8?branch=main)
@@ -156,6 +156,10 @@ See [CONTRIBUTING](CONTRIBUTING.md)
 
 This project is licensed under the BSD Clause 3 License, see [LICENSE](LICENSE)
 to align with the included code from the [grafov/m3u8][grafov] project.
+
+The gopher in the logo is adapted from the Go gopher, created by
+[Renée French](https://reneefrench.blogspot.com/) and licensed under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ## Issues and Discussion
 
